@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celebration & Gathering — Event RSVP</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (Serif) & Inter (Sans-serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        sand: '#F9F7F4',
+                        stonewarm: '#F2EFE9',
+                        sage: {
+                            DEFAULT: '#5F6F5E',
+                            dark: '#4A5849',
+                            light: '#EBF0EB',
+                        },
+                        charcoal: '#2C2E2B',
+                        muted: '#6B6E68',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Subtle fade-in animation for state transitions */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Custom scrollbar for drawer */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1CFC9;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-sand text-charcoal font-sans antialiased selection:bg-sage selection:text-white">
+
+    <!-- Minimal Top Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-sand/85 backdrop-blur-md border-b border-stonewarm transition-all">
+        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#top" class="font-serif text-xl font-semibold tracking-wide text-charcoal">
+                C &amp; G
+            </a>
+            <nav class="flex items-center gap-6 text-sm font-medium text-muted">
+                <a href="#details" class="hidden sm:inline hover:text-charcoal transition-colors">Details</a>
+                <a href="#schedule" class="hidden sm:inline hover:text-charcoal transition-colors">Schedule</a>
+                <a href="#rsvp" class="text-sage hover:text-sage-dark transition-colors">RSVP</a>
+                <button 
+                    type="button"
+                    onclick="openHostDrawer()" 
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-stonewarm bg-white/70 hover:bg-white text-xs text-muted hover:text-charcoal transition-all shadow-sm"
+                    aria-label="Open Host View"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span>Host View</span>
+                    <span id="nav-response-count" class="ml-0.5 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-sage-light text-sage-dark">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 1. Hero Section -->
+    <section id="top" class="relative min-h-[92vh] flex items-center justify-center pt-20 pb-16 px-6 overflow-hidden">
+        <!-- Decorative subtle background circle -->
+        <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+            <div class="w-[540px] h-[540px] sm:w-[700px] sm:h-[700px] rounded-full bg-sage-light/40 blur-3xl"></div>
+        </div>
+
+        <div class="relative z-10 max-w-3xl mx-auto text-center">
+            <p class="uppercase tracking-[0.25em] text-xs font-medium text-sage mb-6">
+                You Are Cordially Invited
+            </p>
+            <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl font-semibold text-charcoal leading-[1.08] mb-6">
+                Celebration &amp; Gathering
+            </h1>
+            <p class="text-base sm:text-lg text-muted font-light max-w-xl mx-auto mb-10 leading-relaxed">
+                Saturday, June 19, 2027 &bull; 5:00 PM<br>
+                The Glasshouse Conservatory, Manila
+            </p>
+
+            <!-- Live Countdown Timer -->
+            <div id="countdown" class="grid grid-cols-4 gap-3 sm:gap-6 max-w-md mx-auto mb-12" aria-live="polite">
+                <div class="bg-white/80 backdrop-blur border border-stonewarm rounded-2xl py-4 px-2 shadow-sm">
+                    <span id="cd-days" class="block font-serif text-3xl sm:text-4xl font-semibold text-charcoal">00</span>
+                    <span class="block text-[10px] sm:text-xs uppercase tracking-widest text-muted mt-1">Days</span>
+                </div>
+                <div class="bg-white/80 backdrop-blur border border-stonewarm rounded-2xl py-4 px-2 shadow-sm">
+                    <span id="cd-hours" class="block font-serif text-3xl sm:text-4xl font-semibold text-charcoal">00</span>
+                    <span class="block text-[10px] sm:text-xs uppercase tracking-widest text-muted mt-1">Hours</span>
+                </div>
+                <div class="bg-white/80 backdrop-blur border border-stonewarm rounded-2xl py-4 px-2 shadow-sm">
+                    <span id="cd-minutes" class="block font-serif text-3xl sm:text-4xl font-semibold text-charcoal">00</span>
+                    <span class="block text-[10px] sm:text-xs uppercase tracking-widest text-muted mt-1">Mins</span>
+                </div>
+                <div class="bg-white/80 backdrop-blur border border-stonewarm rounded-2xl py-4 px-2 shadow-sm">
+                    <span id="cd-seconds" class="block font-serif text-3xl sm:text-4xl font-semibold text-charcoal">00</span>
+                    <span class="block text-[10px] sm:text-xs uppercase tracking-widest text-muted mt-1">Secs</span>
+                </div>
+            </div>
+
+            <a 
+                href="#rsvp" 
+                class="inline-flex items-center justify-center gap-2 bg-sage hover:bg-sage-dark text-white font-medium text-sm tracking-wide px-9 py-4 rounded-full shadow-lg shadow-sage/20 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
+            >
+                RSVP Now
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <!-- 2. Event Details & Schedule -->
+    <section id="details" class="py-20 px-6 max-w-5xl mx-auto">
+        <div class="text-center mb-14">
+            <p class="uppercase tracking-[0.2em] text-xs font-medium text-sage mb-3">The Details</p>
+            <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-charcoal">When &amp; Where</h2>
+        </div>
+
+        <!-- Clean Info Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
+            <!-- Date & Time Card -->
+            <div class="bg-white border border-stonewarm rounded-2xl p-8 text-center shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-12 h-12 rounded-full bg-sage-light text-sage flex items-center justify-center mx-auto mb-5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <h3 class="font-serif text-2xl font-semibold mb-2">Date &amp; Time</h3>
+                <p class="text-charcoal font-medium text-sm">Saturday, June 19, 2027</p>
+                <p class="text-muted text-sm mt-1">Doors open at 4:30 PM<br>Ceremony begins at 5:00 PM</p>
+            </div>
+
+            <!-- Venue Address Card -->
+            <div class="bg-white border border-stonewarm rounded-2xl p-8 text-center shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-12 h-12 rounded-full bg-sage-light text-sage flex items-center justify-center mx-auto mb-5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="font-serif text-2xl font-semibold mb-2">Venue Address</h3>
+                <p class="text-charcoal font-medium text-sm">The Glasshouse Conservatory</p>
+                <p class="text-muted text-sm mt-1">128 Acacia Botanical Gardens<br>Makati City, Metro Manila</p>
+            </div>
+
+            <!-- Dress Code Card -->
+            <div class="bg-white border border-stonewarm rounded-2xl p-8 text-center shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-12 h-12 rounded-full bg-sage-light text-sage flex items-center justify-center mx-auto mb-5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                    </svg>
+                </div>
+                <h3 class="font-serif text-2xl font-semibold mb-2">Dress Code</h3>
+                <p class="text-charcoal font-medium text-sm">Garden Formal / Black-Tie Optional</p>
+                <p class="text-muted text-sm mt-1">Earth tones, sage, champagne,<br>and soft neutrals encouraged.</p>
+            </div>
+        </div>
+
+        <!-- Simple Timeline / Schedule -->
+        <div id="schedule" class="max-w-2xl mx-auto">
+            <div class="text-center mb-10">
+                <h3 class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal">Order of Events</h3>
+            </div>
+            
+            <div class="relative border-l border-sage/30 ml-4 sm:ml-0 sm:mx-auto space-y-8 pl-8 py-2">
+                <!-- Item 1 -->
+                <div class="relative">
+                    <span class="absolute -left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-sage ring-4 ring-sand"></span>
+                    <p class="text-xs uppercase tracking-widest font-semibold text-sage mb-1">4:30 PM</p>
+                    <h4 class="font-serif text-2xl font-semibold text-charcoal">Guest Arrival &amp; Welcome Drinks</h4>
+                    <p class="text-sm text-muted mt-1">Enjoy chilled botanical spritzes and live acoustic strings in the courtyard.</p>
+                </div>
+                <!-- Item 2 -->
+                <div class="relative">
+                    <span class="absolute -left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-sage ring-4 ring-sand"></span>
+                    <p class="text-xs uppercase tracking-widest font-semibold text-sage mb-1">5:00 PM</p>
+                    <h4 class="font-serif text-2xl font-semibold text-charcoal">Main Gathering &amp; Toasts</h4>
+                    <p class="text-sm text-muted mt-1">Join us inside the main Glasshouse pavilion as we open the evening celebration.</p>
+                </div>
+                <!-- Item 3 -->
+                <div class="relative">
+                    <span class="absolute -left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-sage ring-4 ring-sand"></span>
+                    <p class="text-xs uppercase tracking-widest font-semibold text-sage mb-1">6:30 PM</p>
+                    <h4 class="font-serif text-2xl font-semibold text-charcoal">Seated Dinner</h4>
+                    <p class="text-sm text-muted mt-1">A curated three-course seasonal menu paired with fine wines and non-alcoholic pairings.</p>
+                </div>
+                <!-- Item 4 -->
+                <div class="relative">
+                    <span class="absolute -left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-sage ring-4 ring-sand"></span>
+                    <p class="text-xs uppercase tracking-widest font-semibold text-sage mb-1">8:30 PM</p>
+                    <h4 class="font-serif text-2xl font-semibold text-charcoal">Music, Dessert &amp; Celebration</h4>
+                    <p class="text-sm text-muted mt-1">Dancing under the fairy lights, dessert bar, and late-night espresso martinis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Interactive RSVP Form Section -->
+    <section id="rsvp" class="py-20 px-6 bg-stonewarm/60 border-t border-stonewarm">
+        <div class="max-w-xl mx-auto">
+            <div class="text-center mb-10">
+                <p class="uppercase tracking-[0.2em] text-xs font-medium text-sage mb-3">Kindly Respond</p>
+                <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-charcoal mb-3">RSVP</h2>
+                <p class="text-sm text-muted">Please submit your response by May 15, 2027.</p>
+            </div>
+
+            <!-- Form Card Container -->
+            <div class="bg-white border border-stonewarm rounded-3xl p-7 sm:p-10 shadow-sm">
+                
+                <!-- RSVP Form -->
+                <form id="rsvp-form" novalidate class="space-y-6">
+                    <!-- Full Name -->
+                    <div>
+                        <label for="fullName" class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                            Full Name <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="fullName" 
+                            name="fullName" 
+                            required 
+                            placeholder="e.g., Clara Reyes"
+                            class="w-full px-4 py-3 rounded-xl border border-stonewarm bg-sand/40 text-charcoal placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-sage/40 focus:border-sage transition-all text-sm"
+                        >
+                        <p id="err-fullName" class="hidden text-xs text-red-600 mt-1.5">Please enter your full name.</p>
+                    </div>
+
+                    <!-- Email Address -->
+                    <div>
+                        <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                            Email Address <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            required 
+                            placeholder="clara@example.com"
+                            class="w-full px-4 py-3 rounded-xl border border-stonewarm bg-sand/40 text-charcoal placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-sage/40 focus:border-sage transition-all text-sm"
+                        >
+                        <p id="err-email" class="hidden text-xs text-red-600 mt-1.5">Please enter a valid email address.</p>
+                    </div>
+
+                    <!-- Attending Toggle / Radio Buttons -->
+                    <div>
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                            Will you be attending? <span class="text-red-500">*</span>
+                        </span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="attending" value="Yes" checked class="peer sr-only" onchange="toggleAttendingFields()">
+                                <div class="text-center px-4 py-3.5 rounded-xl border border-stonewarm bg-sand/40 text-sm font-medium text-muted peer-checked:border-sage peer-checked:bg-sage-light peer-checked:text-sage-dark transition-all">
+                                    Joyfully Accepts
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="attending" value="No" class="peer sr-only" onchange="toggleAttendingFields()">
+                                <div class="text-center px-4 py-3.5 rounded-xl border border-stonewarm bg-sand/40 text-sm font-medium text-muted peer-checked:border-charcoal peer-checked:bg-stonewarm peer-checked:text-charcoal transition-all">
+                                    Regretfully Declines
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Conditional Fields (Shown when attending) -->
+                    <div id="attending-fields" class="space-y-6 animate-fade-in">
+                        <!-- Number of Guests -->
+                        <div>
+                            <label for="guests" class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                                Number of Guests
+                            </label>
+                            <select 
+                                id="guests" 
+                                name="guests"
+                                class="w-full px-4 py-3 rounded-xl border border-stonewarm bg-sand/40 text-charcoal focus:outline-none focus:ring-2 focus:ring-sage/40 focus:border-sage transition-all text-sm"
+                            >
+                                <option value="1">1 Guest (Just Me)</option>
+                                <option value="2">2 Guests</option>
+                                <option value="3">3 Guests</option>
+                                <option value="4">4 Guests</option>
+                                <option value="5">5 Guests</option>
+                            </select>
+                        </div>
+
+                        <!-- Meal / Dietary Preference -->
+                        <div>
+                            <label for="dietary" class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                                Meal / Dietary Preference
+                            </label>
+                            <select 
+                                id="dietary" 
+                                name="dietary"
+                                class="w-full px-4 py-3 rounded-xl border border-stonewarm bg-sand/40 text-charcoal focus:outline-none focus:ring-2 focus:ring-sage/40 focus:border-sage transition-all text-sm"
+                            >
+                                <option value="No Restrictions">No Restrictions (Chef's Choice)</option>
+                                <option value="Vegetarian">Vegetarian</option>
+                                <option value="Vegan">Vegan</option>
+                                <option value="Gluten-Free">Gluten-Free</option>
+                                <option value="Halal / No Pork">Halal / No Pork</option>
+                                <option value="Seafood Allergy">Seafood Allergy</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Message / Note for Host -->
+                    <div>
+                        <label for="note" class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                            Message / Note for the Host <span class="text-muted font-normal lowercase">(optional)</span>
+                        </label>
+                        <textarea 
+                            id="note" 
+                            name="note" 
+                            rows="3" 
+                            placeholder="Share your well wishes, song requests, or additional dietary notes..."
+                            class="w-full px-4 py-3 rounded-xl border border-stonewarm bg-sand/40 text-charcoal placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-sage/40 focus:border-sage transition-all text-sm resize-none"
+                        ></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button 
+                        type="submit" 
+                        class="w-full bg-sage hover:bg-sage-dark text-white font-medium text-sm tracking-wide py-4 rounded-xl shadow-md shadow-sage/15 hover:shadow-lg transition-all duration-300"
+                    >
+                        Submit RSVP
+                    </button>
+                </form>
+
+                <!-- 4. Confirmation State (Hidden by default) -->
+                <div id="confirmation-state" class="hidden text-center py-4 animate-fade-in">
+                    <div id="confirm-icon" class="w-16 h-16 rounded-full bg-sage-light text-sage flex items-center justify-center mx-auto mb-5">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 id="confirm-title" class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal mb-2">
+                        Thank You!
+                    </h3>
+                    <p id="confirm-subtitle" class="text-sm text-muted mb-6">
+                        Your response has been recorded. We look forward to celebrating with you.
+                    </p>
+
+                    <!-- Summary Box -->
+                    <div class="bg-sand/70 border border-stonewarm rounded-2xl p-5 text-left text-sm space-y-2.5 mb-8">
+                        <div class="flex justify-between">
+                            <span class="text-muted">Guest</span>
+                            <span id="sum-name" class="font-medium text-charcoal"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-muted">Status</span>
+                            <span id="sum-status" class="font-medium"></span>
+                        </div>
+                        <div id="sum-guests-row" class="flex justify-between">
+                            <span class="text-muted">Party Size</span>
+                            <span id="sum-guests" class="font-medium text-charcoal"></span>
+                        </div>
+                        <div id="sum-dietary-row" class="flex justify-between">
+                            <span class="text-muted">Dietary Preference</span>
+                            <span id="sum-dietary" class="font-medium text-charcoal"></span>
+                        </div>
+                    </div>
+
+                    <button 
+                        type="button" 
+                        onclick="resetForm()" 
+                        class="inline-flex items-center justify-center px-6 py-2.5 rounded-full border border-stonewarm bg-white hover:bg-sand text-sm font-medium text-charcoal transition-colors"
+                    >
+                        Submit Another Response
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-6 text-center border-t border-stonewarm bg-sand">
+        <p class="font-serif text-2xl text-charcoal mb-2">Celebration &amp; Gathering</p>
+        <p class="text-xs text-muted mb-6">June 19, 2027 &bull; The Glasshouse Conservatory, Manila</p>
+        <button 
+            type="button" 
+            onclick="openHostDrawer()" 
+            class="text-xs text-muted hover:text-sage underline underline-offset-4 transition-colors"
+        >
+            Host View (Responses)
+        </button>
+    </footer>
+
+    <!-- 5. Host View / Guest List Slide-Over Drawer -->
+    <div id="host-drawer-backdrop" class="fixed inset-0 z-50 hidden bg-charcoal/40 backdrop-blur-xs transition-opacity" onclick="closeHostDrawer()"></div>
+    
+    <aside 
+        id="host-drawer" 
+        class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-2xl bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col"
+        aria-label="Host RSVP Summary Drawer"
+    >
+        <!-- Drawer Header -->
+        <div class="px-6 py-5 border-b border-stonewarm flex items-center justify-between bg-sand/50">
+            <div>
+                <h2 class="font-serif text-2xl font-semibold text-charcoal">Host View — RSVP Summary</h2>
+                <p class="text-xs text-muted mt-0.5">Stored locally in your browser (localStorage)</p>
+            </div>
+            <button 
+                type="button" 
+                onclick="closeHostDrawer()" 
+                class="p-2 rounded-full text-muted hover:text-charcoal hover:bg-stonewarm transition-colors"
+                aria-label="Close drawer"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Stats Summary Row -->
+        <div class="grid grid-cols-3 gap-4 p-6 border-b border-stonewarm bg-white">
+            <div class="bg-sage-light/60 rounded-2xl p-4 text-center">
+                <p id="stat-attending-guests" class="font-serif text-3xl font-bold text-sage-dark">0</p>
+                <p class="text-[11px] uppercase tracking-wider text-sage-dark font-medium mt-1">Attending Guests</p>
+            </div>
+            <div class="bg-stonewarm/70 rounded-2xl p-4 text-center">
+                <p id="stat-declined" class="font-serif text-3xl font-bold text-charcoal">0</p>
+                <p class="text-[11px] uppercase tracking-wider text-muted font-medium mt-1">Declined</p>
+            </div>
+            <div class="bg-sand rounded-2xl p-4 text-center border border-stonewarm">
+                <p id="stat-total-responses" class="font-serif text-3xl font-bold text-charcoal">0</p>
+                <p class="text-[11px] uppercase tracking-wider text-muted font-medium mt-1">Total RSVPs</p>
+            </div>
+        </div>
+
+        <!-- Actions Bar -->
+        <div class="px-6 py-3 border-b border-stonewarm flex flex-wrap items-center justify-between gap-3 bg-sand/30">
+            <p class="text-xs font-medium text-muted">Guest Responses</p>
+            <div class="flex items-center gap-2">
+                <button 
+                    type="button" 
+                    onclick="exportToCSV()" 
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sage text-white hover:bg-sage-dark text-xs font-medium transition-colors"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Export CSV
+                </button>
+                <button 
+                    type="button" 
+                    onclick="promptClearData()" 
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-medium transition-colors"
+                >
+                    Clear Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Inline Clear Confirmation Banner (Replaces native confirm) -->
+        <div id="clear-confirm-banner" class="hidden px-6 py-3 bg-red-50 border-b border-red-100 flex items-center justify-between gap-3 text-xs">
+            <span class="text-red-700 font-medium">Clear all saved RSVP responses?</span>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="confirmClearData()" class="px-3 py-1 rounded bg-red-600 text-white hover:bg-red-700 font-medium">Yes, Clear</button>
+                <button type="button" onclick="cancelClearData()" class="px-3 py-1 rounded border border-red-200 text-red-700 hover:bg-red-100">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Table Content -->
+        <div class="flex-1 overflow-y-auto p-6">
+            <div id="empty-state" class="text-center py-12 text-muted text-sm hidden">
+                No RSVPs submitted yet. Test the form to see responses appear here!
+            </div>
+            <div id="table-wrapper" class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-stonewarm text-[11px] uppercase tracking-wider text-muted">
+                            <th class="pb-3 pr-4 font-semibold">Guest</th>
+                            <th class="pb-3 px-3 font-semibold">Status</th>
+                            <th class="pb-3 px-3 font-semibold text-center">Qty</th>
+                            <th class="pb-3 px-3 font-semibold">Dietary</th>
+                            <th class="pb-3 pl-3 font-semibold">Note</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rsvp-table-body" class="divide-y divide-stonewarm/70">
+                        <!-- Dynamically populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Toast Notification (for CSV export / feedback) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden bg-charcoal text-white text-xs font-medium px-5 py-3 rounded-full shadow-xl animate-fade-in">
+        Action completed.
+    </div>
+
+    <script>
+        // Storage Key
+        const STORAGE_KEY = 'celebration_rsvp_responses_v1';
+
+        // Target Event Date: June 19, 2027 17:00:00
+        const EVENT_DATE = new Date('June 19, 2027 17:00:00').getTime();
+
+        /**
+         * Live Countdown Timer
+         */
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = EVENT_DATE - now;
+
+            if (distance < 0) {
+                document.getElementById('cd-days').textContent = '00';
+                document.getElementById('cd-hours').textContent = '00';
+                document.getElementById('cd-minutes').textContent = '00';
+                document.getElementById('cd-seconds').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        // Initialize countdown
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        /**
+         * Toggle conditional fields based on Attending radio selection
+         */
+        function toggleAttendingFields() {
+            const isAttending = document.querySelector('input[name="attending"]:checked').value === 'Yes';
+            const fields = document.getElementById('attending-fields');
+            if (isAttending) {
+                fields.classList.remove('hidden');
+            } else {
+                fields.classList.add('hidden');
+            }
+        }
+
+        /**
+         * localStorage Helpers
+         */
+        function getResponses() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Error reading from localStorage', e);
+                return [];
+            }
+        }
+
+        function saveResponses(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                console.error('Error saving to localStorage', e);
+            }
+        }
+
+        /**
+         * Show brief non-blocking toast notification
+         */
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        /**
+         * RSVP Form Validation & Submission
+         */
+        document.getElementById('rsvp-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const fullNameInput = document.getElementById('fullName');
+            const emailInput = document.getElementById('email');
+            const errName = document.getElementById('err-fullName');
+            const errEmail = document.getElementById('err-email');
+
+            const fullName = fullNameInput.value.trim();
+            const email = emailInput.value.trim();
+            const attending = document.querySelector('input[name="attending"]:checked').value;
+            const guests = attending === 'Yes' ? parseInt(document.getElementById('guests').value, 10) : 0;
+            const dietary = attending === 'Yes' ? document.getElementById('dietary').value : '—';
+            const note = document.getElementById('note').value.trim();
+
+            let isValid = true;
+
+            // Validate Name
+            if (!fullName) {
+                errName.classList.remove('hidden');
+                fullNameInput.classList.add('border-red-400');
+                isValid = false;
+            } else {
+                errName.classList.add('hidden');
+                fullNameInput.classList.remove('border-red-400');
+            }
+
+            // Validate Email
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email || !emailPattern.test(email)) {
+                errEmail.classList.remove('hidden');
+                emailInput.classList.add('border-red-400');
+                isValid = false;
+            } else {
+                errEmail.classList.add('hidden');
+                emailInput.classList.remove('border-red-400');
+            }
+
+            if (!isValid) return;
+
+            // Save Record
+            const newEntry = {
+                id: Date.now().toString(),
+                fullName,
+                email,
+                attending,
+                guests,
+                dietary,
+                note,
+                submittedAt: new Date().toISOString()
+            };
+
+            const responses = getResponses();
+            responses.unshift(newEntry);
+            saveResponses(responses);
+
+            // Update counts & host table
+            renderHostView();
+
+            // Display Confirmation State
+            showConfirmation(newEntry);
+        });
+
+        /**
+         * Populate and reveal Confirmation State
+         */
+        function showConfirmation(entry) {
+            document.getElementById('rsvp-form').classList.add('hidden');
+            const confirmState = document.getElementById('confirmation-state');
+            
+            document.getElementById('sum-name').textContent = entry.fullName;
+            const statusEl = document.getElementById('sum-status');
+            const guestsRow = document.getElementById('sum-guests-row');
+            const dietaryRow = document.getElementById('sum-dietary-row');
+            const titleEl = document.getElementById('confirm-title');
+            const subtitleEl = document.getElementById('confirm-subtitle');
+
+            if (entry.attending === 'Yes') {
+                titleEl.textContent = "We Can't Wait to See You!";
+                subtitleEl.textContent = "Thank you for confirming your attendance. Your spot has been reserved.";
+                statusEl.textContent = "Joyfully Accepts";
+                statusEl.className = "font-medium text-sage-dark";
+                guestsRow.classList.remove('hidden');
+                dietaryRow.classList.remove('hidden');
+                document.getElementById('sum-guests').textContent = entry.guests + (entry.guests === 1 ? ' Guest' : ' Guests');
+                document.getElementById('sum-dietary').textContent = entry.dietary;
+            } else {
+                titleEl.textContent = "You Will Be Missed";
+                subtitleEl.textContent = "Thank you for letting us know. We're sorry you can't make it this time.";
+                statusEl.textContent = "Regretfully Declines";
+                statusEl.className = "font-medium text-muted";
+                guestsRow.classList.add('hidden');
+                dietaryRow.classList.add('hidden');
+            }
+
+            confirmState.classList.remove('hidden');
+        }
+
+        /**
+         * Reset Form to submit another response
+         */
+        function resetForm() {
+            const form = document.getElementById('rsvp-form');
+            form.reset();
+            toggleAttendingFields();
+            document.getElementById('confirmation-state').classList.add('hidden');
+            form.classList.remove('hidden');
+        }
+
+        /**
+         * Host View Drawer Controls
+         */
+        function openHostDrawer() {
+            renderHostView();
+            document.getElementById('host-drawer-backdrop').classList.remove('hidden');
+            document.getElementById('host-drawer').classList.remove('translate-x-full');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeHostDrawer() {
+            document.getElementById('host-drawer-backdrop').classList.add('hidden');
+            document.getElementById('host-drawer').classList.add('translate-x-full');
+            document.body.classList.remove('overflow-hidden');
+            cancelClearData();
+        }
+
+        /**
+         * Render Host View Table & Statistics
+         */
+        function renderHostView() {
+            const responses = getResponses();
+            const navBadge = document.getElementById('nav-response-count');
+            const totalResponsesEl = document.getElementById('stat-total-responses');
+            const attendingGuestsEl = document.getElementById('stat-attending-guests');
+            const declinedEl = document.getElementById('stat-declined');
+            const tbody = document.getElementById('rsvp-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const tableWrapper = document.getElementById('table-wrapper');
+
+            navBadge.textContent = responses.length;
+            totalResponsesEl.textContent = responses.length;
+
+            let attendingGuestsCount = 0;
+            let declinedCount = 0;
+
+            responses.forEach(r => {
+                if (r.attending === 'Yes') {
+                    attendingGuestsCount += Number(r.guests) || 1;
+                } else {
+                    declinedCount += 1;
+                }
+            });
+
+            attendingGuestsEl.textContent = attendingGuestsCount;
+            declinedEl.textContent = declinedCount;
+
+            if (responses.length === 0) {
+                emptyState.classList.remove('hidden');
+                tableWrapper.classList.add('hidden');
+                tbody.innerHTML = '';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tableWrapper.classList.remove('hidden');
+
+            tbody.innerHTML = responses.map(r => {
+                const isYes = r.attending === 'Yes';
+                const statusBadge = isYes
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-sage-light text-sage-dark">Attending</span>`
+                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-stonewarm text-muted">Declined</span>`;
+                
+                return `
+                    <tr class="hover:bg-sand/40 transition-colors">
+                        <td class="py-3.5 pr-4">
+                            <p class="font-medium text-charcoal">${escapeHtml(r.fullName)}</p>
+                            <p class="text-xs text-muted">${escapeHtml(r.email)}</p>
+                        </td>
+                        <td class="py-3.5 px-3">${statusBadge}</td>
+                        <td class="py-3.5 px-3 text-center font-medium text-charcoal">${isYes ? r.guests : '0'}</td>
+                        <td class="py-3.5 px-3 text-xs text-muted">${escapeHtml(r.dietary || '—')}</td>
+                        <td class="py-3.5 pl-3 text-xs text-muted max-w-[160px] truncate" title="${escapeHtml(r.note || '')}">
+                            ${escapeHtml(r.note || '—')}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Simple HTML Escaper for XSS protection
+         */
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /**
+         * Export Saved Responses to CSV
+         */
+        function exportToCSV() {
+            const responses = getResponses();
+            if (responses.length === 0) {
+                showToast('No responses to export.');
+                return;
+            }
+
+            const headers = ['Full Name', 'Email', 'Status', 'Guests', 'Dietary Preference', 'Note', 'Submitted At'];
+            const rows = responses.map(r => [
+                r.fullName,
+                r.email,
+                r.attending === 'Yes' ? 'Attending' : 'Declined',
+                r.attending === 'Yes' ? r.guests : 0,
+                r.dietary || '',
+                r.note || '',
+                r.submittedAt
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+
+            const csvContent = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'event_rsvp_responses.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('CSV exported successfully!');
+        }
+
+        /**
+         * Clear Data Inline Confirmation
+         */
+        function promptClearData() {
+            if (getResponses().length === 0) return;
+            document.getElementById('clear-confirm-banner').classList.remove('hidden');
+        }
+
+        function cancelClearData() {
+            document.getElementById('clear-confirm-banner').classList.add('hidden');
+        }
+
+        function confirmClearData() {
+            localStorage.removeItem(STORAGE_KEY);
+            cancelClearData();
+            renderHostView();
+            showToast('All RSVP data cleared.');
+        }
+
+        // Initial render on page load
+        document.addEventListener('DOMContentLoaded', renderHostView);
+    </script>
+</body>
+</html>
